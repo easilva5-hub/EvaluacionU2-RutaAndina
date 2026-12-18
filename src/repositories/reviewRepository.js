@@ -11,7 +11,21 @@ const findByBooking = async (bookingId) =>
 // TODO P3.1 · findPageByTour(tourId, { sortField, sortOrder, skip, limit }): filtra por tour → ordena → salta → limita,
 //     sin __v ni userId. Si se ordena por rating, desempate con _id (orden estable entre páginas)
 // TODO P3.2 · countByTour(tourId): cuenta con el MISMO filtro (para calcular las páginas)
-const findPageByTour = async (tourId, options) => [];
-const countByTour = async (tourId) => 0;
+const findPageByTour = async (tourId, { sortField, sortOrder, skip, limit }) => {
+  const sort = { [sortField]: sortOrder };
+
+  if (sortField === "rating") {
+    sort._id = sortOrder;
+  }
+
+  return Review.find({ tour: tourId })
+    .select("-__v -userId")
+    .sort(sort)
+    .skip(skip)
+    .limit(limit);
+};
+
+const countByTour = async (tourId) =>
+  Review.countDocuments({ tour: tourId });
 
 module.exports = { create, findByBooking, findPageByTour, countByTour };
